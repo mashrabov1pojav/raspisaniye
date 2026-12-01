@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9-А Расписание</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: #f4f6fb;
+      overflow: hidden;
+    }
+    .widget {
+      width: 100%;
+      height: 100%;
+      background: rgba(14, 17, 23, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8b93a7;
+    }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      font-size: 10px;
+    }
+    .pill.break {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    .pill.off {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+    .center {
+      margin: 6px 0;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #9aa2b6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #9aa2b6;
+    }
+    .left-time {
+      font-weight: 700;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .next {
+      color: #8b93a7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="head">
+      <span id="topDay">9-А • ВТ</span>
+      <span id="topPill" class="pill">УРОК</span>
+      <span id="topClock">--:--</span>
+    </div>
+
+    <div class="center">
+      <div class="title" id="mainTitle">Загрузка</div>
+      <div class="sub" id="mainSub"></div>
+    </div>
+
+    <div>
+      <div class="bar-wrap"><div class="bar" id="progressBar"></div></div>
+      <div class="foot">
+        <span class="left-time" id="leftTime"></span>
+        <span class="next" id="nextInfo"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const START_TIME = "08:00";
+    const LESSON_MIN = 45;
+    const SHORT_BREAK = 5;
+    const BIG_BREAK = 10;
+    const BIG_BREAK_AFTER = 3;
+
+    const SCHEDULE = {
+      1: [
+        ["Часы будущего", "MUMINOVA D.E."],
+        ["Физра", "ABDULLAYEVA O.S."],
+        ["Рус.яз", "Алимова Ф.Б."],
+        ["Алгебра", "MUMINOVA D.E."],
+        ["Физика", "ONARBOYEVA M.A."],
+        ["Узбекский язык", "NAZAROVA X.N."]
+      ],
+      2: [
+        ["География", "EGAMBERDIYEVA N.S."],
+        ["Черчение", "KOMILOVA G.T."],
+        ["Англ.яз", "RAXMONKULOVA M.B."],
+        ["Геометрия", "MUMINOVA D.E."],
+        ["Химия", "NURMATOVA I.N."],
+        ["Биология", "MASHRABOVA G.S."]
+      ],
+      3: [
+        ["Англ.яз", "RAXMONKULOVA M.B."],
+        ["Литература", "Алимова Ф.Б."],
+        ["Воспитания", "ZOKIROVA E.A."],
+        ["Информ", "SALIMOVA D.T."],
+        ["Алгебра", "MUMINOVA D.E."],
+        ["Ист Узб", "SALIMOV N.D."]
+      ],
+      4: [
+        ["Узбекский язык", "TOSHMIRZAYEVA M.A."],
+        ["Всем ист", "SALIMOV N.D."],
+        ["Химия", "NURMATOVA I.N."],
+        ["Экономика", "ODILOVA M.Q."],
+        ["Госправо", "ATAJONOVA N.M."],
+        ["Физра", "ABDULLAYEVA O.S."]
+      ],
+      5: [
+        ["Информ", "SALIMOVA D.T."],
+        ["Рус.яз", "Алимова Ф.Б."],
+        ["Технология", "G'OFUROVA O.S."],
+        ["Геометрия", "MUMINOVA D.E."],
+        ["Физика", "ONARBOYEVA M.A."],
+        ["Ист Узб", "SALIMOV N.D."]
+      ],
+      6: [
+        ["Узбекский язык", "TOSHMIRZAYEVA M.A."],
+        ["Литература", "Алимова Ф.Б."],
+        ["Алгебра", "MUMINOVA D.E."],
+        ["Англ.яз", "RAXMONKULOVA M.B."],
+        ["Биология", "MASHRABOVA G.S."]
+      ]
+    };
+
+    const DAYS = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+
+    function toMin(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function fmt(m) {
+      m = ((m % 1440) + 1440) % 1440;
+      return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    }
+
+    function getBells(n) {
+      const out = [];
+      let cur = toMin(START_TIME);
+      for (let i = 0; i < n; i++) {
+        const s = cur;
+        const e = s + LESSON_MIN;
+        out.push({ s, e, sStr: fmt(s), eStr: fmt(e) });
+        cur = e + (i + 1 === BIG_BREAK_AFTER ? BIG_BREAK : SHORT_BREAK);
+      }
+      return out;
+    }
+
+    function update() {
+      const nowDate = new Date();
+      const day = nowDate.getDay();
+      const now = nowDate.getHours() * 60 + nowDate.getMinutes();
+
+      document.getElementById("topDay").textContent = "9-А • " + DAYS[day];
+      document.getElementById("topClock").textContent =
+        String(nowDate.getHours()).padStart(2, "0") + ":" + String(nowDate.getMinutes()).padStart(2, "0");
+
+      const pill = document.getElementById("topPill");
+      const title = document.getElementById("mainTitle");
+      const sub = document.getElementById("mainSub");
+      const bar = document.getElementById("progressBar");
+      const leftTime = document.getElementById("leftTime");
+      const nextInfo = document.getElementById("nextInfo");
+
+      const lessons = SCHEDULE[day] || [];
+      if (!lessons.length) {
+        pill.textContent = "ВЫХОДНОЙ";
+        pill.className = "pill off";
+        title.textContent = "Уроков нет";
+        sub.textContent = "Воскресенье";
+        bar.style.width = "0%";
+        leftTime.textContent = "";
+        nextInfo.textContent = "";
+        return;
+      }
+
+      const bells = getBells(lessons.length);
+
+      for (let i = 0; i < lessons.length; i++) {
+        const [name, teacher] = lessons[i];
+        const b = bells[i];
+        const next = lessons[i + 1];
+
+        if (now >= b.s && now < b.e) {
+          const pct = Math.max(0, Math.min(100, ((now - b.s) / (b.e - b.s)) * 100));
+          pill.textContent = `УРОК ${i + 1}/${lessons.length}`;
+          pill.className = "pill";
+          title.textContent = name;
+          sub.textContent = `${teacher} • ${b.sStr}–${b.eStr}`;
+          bar.style.width = pct + "%";
+          leftTime.textContent = `${b.e - now} мин до конца`;
+          nextInfo.textContent = next ? `Далее: ${next[0]}` : "Последний урок";
+          return;
+        }
+
+        if (now < b.s) {
+          const prevEnd = i === 0 ? null : bells[i - 1].e;
+          let pct = 0;
+          if (prevEnd !== null && b.s > prevEnd) {
+            pct = Math.max(0, Math.min(100, ((now - prevEnd) / (b.s - prevEnd)) * 100));
+          }
+          const isBig = i === BIG_BREAK_AFTER;
+          pill.textContent = i === 0 ? "СТАРТ" : (isBig ? "БОЛЬШАЯ" : "ПЕРЕМЕНА");
+          pill.className = "pill break";
+          title.textContent = name;
+          sub.textContent = `${teacher} • начнётся в ${b.sStr}`;
+          bar.style.width = pct + "%";
+          leftTime.textContent = `Через ${b.s - now} мин`;
+          nextInfo.textContent = `Урок ${i + 1} из ${lessons.length}`;
+          return;
+        }
+      }
+
+      pill.textContent = "КОНЕЦ";
+      pill.className = "pill off";
+      title.textContent = "Уроки всё";
+      sub.textContent = `Завершились в ${bells[bells.length - 1].eStr}`;
+      bar.style.width = "100%";
+      leftTime.textContent = "Свободен";
+      nextInfo.textContent = "";
+    }
+
+    update();
+    setInterval(update, 15000);
+  </script>
+</body>
+</html>
